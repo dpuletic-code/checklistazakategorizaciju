@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OV15 garni checklista za kategorizaciju</title>
+<style>
+:root{
+  --paper:#f6f2e9;--paper-2:#fbf8f1;--card:#fff;--ink:#1c2530;--ink-soft:#55606e;--ink-faint:#8a93a0;
+  --line:#e3ddd0;--line-strong:#d3ccbc;--blue:#1f4e79;--blue-soft:#eaf1f8;--blue-line:#c5d6e8;
+  --gold:#b0872f;--green:#2f7d54;--green-soft:#e7f2eb;--red:#a63b34;--amber-bg:#fbf2dc;--amber-line:#ecd493;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:64px}
+.masthead{background:#fff;color:var(--ink);padding:34px 28px 26px;border-bottom:3px solid var(--gold)}
+.masthead-inner{max-width:1080px;margin:0 auto}
+.masthead h1{font-family:var(--serif);font-weight:500;font-size:clamp(24px,4.2vw,38px);line-height:1.08;letter-spacing:-.01em}
+.stickybar{position:sticky;top:0;z-index:40;background:rgba(246,242,233,.94);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line-strong)}
+.stickybar-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 28px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex:1 1 auto;flex-wrap:wrap}
+.tab{font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--ink-soft);background:transparent;border:1px solid transparent;border-radius:999px;padding:7px 15px;cursor:pointer;white-space:nowrap;transition:all .15s ease}
+.tab:hover{color:var(--ink);background:#efe9dc}
+.tab.active{color:#fff;background:var(--blue);border-color:var(--blue)}
+.tab .badge{font-family:var(--mono);font-size:11px;margin-left:7px;opacity:.8}
+.toolbtns{display:flex;gap:8px}
+.btn{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--ink-soft);background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:7px 13px;cursor:pointer;transition:all .15s ease}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 28px 40px}
+.panel{display:none}
+.panel.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.callout{border-radius:12px;padding:15px 18px;font-size:13.5px;line-height:1.55;margin-bottom:18px}
+.meter-row{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.meter{flex:1 1 260px}
+.meter .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ink-soft);margin-bottom:6px}
+.meter .lab b{font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:600}
+.track{height:9px;background:#e6e0d2;border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .4s ease}
+.fill.gold{background:linear-gradient(90deg,var(--gold),#d1a44a)}
+.score-pill{display:inline-flex;align-items:baseline;gap:8px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 20px;margin-bottom:4px}
+.score-pill .big{font-family:var(--mono);font-size:30px;font-weight:600;line-height:1}
+.score-pill .goal{color:#b9c4d2;font-size:13px}
+.score-pill.hit{background:var(--green)}
+.section{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.sec-head{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none;border-left:4px solid var(--blue)}
+.sec-head:hover{background:#faf8f2}
+.sec-title{font-family:var(--serif);font-size:18px;font-weight:500;flex:1;letter-spacing:-.01em}
+.sec-count{font-family:var(--mono);font-size:12px;color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.sec-count.done{background:var(--green-soft);border-color:#bfe0cb;color:var(--green)}
+.chev{color:var(--ink-faint);transition:transform .2s ease;flex-shrink:0}
+.section.collapsed .chev{transform:rotate(-90deg)}
+.section.collapsed .sec-body{display:none}
+.sec-body{padding:4px 20px 8px}
+.item{display:grid;grid-template-columns:26px 42px 1fr auto;gap:12px;align-items:start;padding:13px 4px;border-top:1px solid var(--line)}
+.item:first-child{border-top:none}
+.item .box{appearance:none;-webkit-appearance:none;width:21px;height:21px;margin-top:1px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--paper-2);cursor:pointer;position:relative;transition:all .15s ease;flex-shrink:0}
+.item .box:hover{border-color:var(--blue)}
+.item .box:checked{background:var(--blue);border-color:var(--blue)}
+.item .box:checked::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.item .num{font-family:var(--mono);font-size:11px;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:3px 6px;text-align:center;font-weight:600;margin-top:1px;letter-spacing:-.02em}
+.item .txt{font-size:13.5px;line-height:1.5;color:var(--ink)}
+.item.checked .txt{color:var(--ink-soft)}
+.item .ctrl{display:flex;align-items:center;gap:8px}
+.item select,.item input.qty{font-family:var(--sans);font-size:12.5px;color:var(--ink);border:1px solid var(--line-strong);border-radius:7px;padding:5px 8px;background:var(--paper-2)}
+.item input.qty{width:54px;text-align:center}
+.item .pts-tag{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--gold);white-space:nowrap;min-width:40px;text-align:right}
+.item .pts-tag.on{color:var(--green)}
+.sec-note{font-size:12px;color:var(--ink-soft);line-height:1.5;background:var(--paper);border-radius:9px;padding:11px 14px;margin:8px 0 14px;border-left:3px solid var(--line-strong)}
+table.grid{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;background:var(--card)}
+table.grid th{text-align:left;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);padding:11px 12px;border-bottom:2px solid var(--line-strong);background:var(--paper-2)}
+table.grid td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+.tbl-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;overflow-x:auto;margin-bottom:16px}
+h2.blk{font-family:var(--serif);font-weight:500;font-size:22px;margin:4px 0 14px;letter-spacing:-.01em}
+h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10px}
+.conclusion{list-style:none;padding:0}
+.conclusion li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-soft)}
+.conclusion li b{color:var(--ink);font-weight:600}
+.srclist{font-size:13px;line-height:1.6;color:var(--ink-soft)}
+.srclist a{color:var(--blue);text-decoration:none;border-bottom:1px solid var(--blue-line)}
+.srclist p{margin-bottom:12px}
+.foot{max-width:1080px;margin:8px auto 0;padding:18px 28px;font-size:11.5px;color:var(--ink-faint);line-height:1.55;border-top:1px solid var(--line)}
+@media print{
+  body{padding-bottom:0;background:#fff}
+  .stickybar,.toolbtns,.chev,.masthead{position:static}
+  .panel{display:block!important;page-break-before:always}
+  .panel:first-of-type{page-break-before:avoid}
+  .section.collapsed .sec-body{display:block!important}
+  .item .box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tab{display:none}
+  .section{break-inside:avoid;box-shadow:none}
+}
+@media (max-width:620px){
+  .item{grid-template-columns:22px 1fr}
+  .item .num{grid-column:2;margin-top:0;justify-self:start}
+  .item .ctrl{grid-column:2}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <h1>OV15 — garni hotel · checklista za kategorizaciju</h1>
+  </div>
+</header>
+
+<div class="stickybar">
+  <div class="stickybar-inner">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="obavezni">Obavezni uslovi <span class="badge" id="tabBadgeM">0/0</span></button>
+      <button class="tab" data-tab="izborni">Izborni bodovi <span class="badge" id="tabBadgeP">0/90</span></button>
+      <button class="tab" data-tab="izuzeci">Izuzeci i izvori</button>
+    </div>
+    <div class="toolbtns">
+      <button class="btn" onclick="window.print()">Štampa / PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="panel active" id="panel-obavezni">
+    <div class="meter-row">
+      <div class="meter">
+        <div class="lab"><span>Štiklirani obavezni uslovi</span><b><span id="mDone">0</span> / <span id="mTot">0</span></b></div>
+        <div class="track"><div class="fill" id="mFill"></div></div>
+      </div>
+    </div>
+    <div id="mSections"></div>
+  </section>
+
+  <section class="panel" id="panel-izborni">
+    <div class="meter-row">
+      <div class="score-pill" id="scorePill"><span class="big" id="pScore">0</span><span class="goal">/ 90 bodova</span></div>
+      <div class="meter" style="align-self:center">
+        <div class="lab"><span>Napredak ka cilju od 90</span><b id="pPct">0%</b></div>
+        <div class="track"><div class="fill gold" id="pFill"></div></div>
+      </div>
+    </div>
+    <div id="pSections"></div>
+  </section>
+
+  <section class="panel" id="panel-izuzeci">
+    <h2 class="blk">Izuzeci koje proveriti pre ocenjivanja</h2>
+    <div class="tbl-wrap">
+      <table class="grid">
+        <thead><tr><th style="width:26%">Tema / stavke</th><th>Šta piše u Prilogu 2</th><th style="width:26%">Šta dokumentovati</th></tr></thead>
+        <tbody id="excBody"></tbody>
+      </table>
+    </div>
+    <h3 class="blk">Šta je uključeno — i kako je modelovano</h3>
+    <ul class="conclusion">
+      <li>Izdvojen je <b>Prilog 2 — Standardi za razvrstavanje garni hotela u kategorije</b>, sa fokusom na <b>4★</b> (prag <b>90 bodova</b>, član 20). Sačuvani su redni brojevi izvornika 1–192.</li>
+      <li>Kartica <b>Obavezni uslovi</b> sadrži elemente označene „M” za 4★. Kartica <b>Izborni bodovi</b> sadrži elemente koji nisu obaveza za 4★, kao i „M” elemente za 5★ (priznaju se kao bodovi, član 20 / napomena 72).</li>
+      <li>Garni razlika: umesto punog restorana propisana je <b>doručkaonica</b> — noćenje i doručak (priprema ili ketering). Porodične sobe i apartmani nisu obaveza.</li>
+      <li>Kod varijantnih stavki u obavezne je uzet nivo koji je „M” za 4★; viši nivoi su prebačeni u izborne bodove.</li>
+    </ul>
+    <h3 class="blk">Izvor</h3>
+    <div class="srclist">
+      <p>Prilog 2 je prepisan sa <b>skeniranih slika zvaničnog dokumenta</b> (<b>ugostitelji_84_2016</b>, „Sl. glasnik RS”, br. <b>83/2016</b>). „M” oznake po kolonama (1★–5★) čitane su sa skenova — <b>preporučuje se provera spornih stavki sa izvornikom</b> pre zvanične upotrebe.</p>
+      <p>Pun tekst pravilnika: <a href="https://www.paragraf.rs/propisi/pravilnik-standardima-kategorizaciju-ugostiteljskih-objekata-smestaj.html" target="_blank" rel="noopener">paragraf.rs</a>. Pragovi za garni (član 20): 1★=35, 2★=55, 3★=70, 4★=90, 5★=110.</p>
+      <p>Pripremljeno: 21.09.2026. Provera kasnijih izmena i aktuelnog pravnog važenja: <b>nije izvršena</b>.</p>
+    </div>
+  </section>
+</div>
+
+<div class="foot">
+  Radna kontrola usklađenosti sa Prilogom 2 (garni hotel, cilj 4★) — ne i potvrda da objekat ispunjava uslove. Štiklirano stanje čuva se lokalno u ovom browseru (nije deljeno između korisnika). Kod spora merodavan je važeći propis i tumačenje nadležnog organa.
+</div>
+
+<script>
+/* ===== PODACI: PRILOG 2 — GARNI HOTEL ===== */
+const MANDATORY = [
+  { id:"m01", title:"Spoljni izgled, parking i ulazi", note:"Parking, ulazi i natkriven pristup imaju izuzetke za uže gradsko jezgro i kulturno dobro — vidi „Izuzeci i izvori”. Obilićev venac je u zoni koja to potencijalno pokriva, ali sama adresa nije dokaz — potreban je urbanistički/statusni osnov.", items:[
+    { n:1, t:"Uređene i održavane zelene površine sa pešačkim komunikacijama i platoima od čvrstog materijala." },
+    { n:3, t:"Prvoklasan spoljni izgled — materijali visokog kvaliteta, usklađenost u obliku, boji i materijalu." },
+    { n:5, t:"Odnos broja parking mesta uz objekat i broja smeštajnih jedinica najmanje 1:3 (izuzetak: gradsko jezgro / kulturno dobro)." },
+    { n:8, t:"Glavni ulaz za goste odvojen od ulaza za robu i osoblje." },
+    { n:9, t:"Natkriven glavni ulaz za goste ili ulaz sa vetrobranom (izuzetak: gradsko jezgro / kulturno dobro)." },
+    { n:10, t:"Natkriven pristup za vozila ispred glavnog ulaza za goste (izuzetak: gradsko jezgro / kulturno dobro)." },
+  ]},
+  { id:"m02", title:"Prijemni hol i recepcija", note:"Softver za hotelsko poslovanje (st. 21) obavezan je za garni hotele sa više od 30 smeštajnih jedinica.", items:[
+    { n:12, t:"Garnitura za sedenje (najmanje sto i četiri sedišta sa naslonom)." },
+    { n:13, t:"Vidno istaknute oznake za komunikacije i sadržaje (ulaz, recepcija, toaleti, informacije…)." },
+    { n:14, t:"Vidno istaknuto vreme usluživanja obroka i službi." },
+    { n:16, t:"Prostorija za privremeno odlaganje prtljaga." },
+    { n:19, t:"Odvojen, definisan, funkcionalan prostor recepcije sa recepcijskim pultom." },
+    { n:20, t:"Kompjuterizovano recepcijsko poslovanje." },
+    { n:21, t:"Softver za hotelsko poslovanje (za garni hotele sa više od 30 SJ)." },
+    { n:22, t:"Osoblje u smeni govori najmanje dva strana jezika." },
+    { n:23, t:"Različito dizajnirana odeća osoblja recepcije, sa pločicom sa imenom." },
+    { n:24, t:"Recepcija radi najmanje 18 sati, sa osiguranim dežurstvom kada ne radi." },
+    { n:25, t:"Faks na raspolaganju gostima." },
+    { n:26, t:"Fotokopir aparat ili skener na raspolaganju gostima." },
+    { n:27, t:"Prihvatanje kreditnih kartica." },
+    { n:30, t:"Video nadzor glavnog ulaza za goste i recepcije." },
+  ]},
+  { id:"m03", title:"Lift", note:"Kod garni hotela u okviru kulturnog dobra moguće je odstupanje od standarda za liftove. Lift ima stanicu na svakom nivou koji koriste gosti (napomena 15 izvornika).", items:[
+    { n:31, t:"Lift za goste, sa stanicom na svakom nivou koji koriste gosti (za objekte sa 3 i više nivoa)." },
+  ]},
+  { id:"m04", title:"Doručak i piće (doručkovaonica)", note:"Kod garni hotela nema obaveze punog restorana — usluga je doručak (priprema ili ketering). Aperitiv bar može koristiti prostoriju doručkaonice.", items:[
+    { n:35, t:"Usluživanje doručka najmanje 3 sata i na zahtev gosta." },
+    { n:37, t:"Švedski sto (samoposluživanje) sa room service uslugom." },
+    { n:39, t:"Najmanje tri menija po izboru i jela po porudžbini." },
+    { n:41, t:"Ponuda pića u doručkaonici najmanje 16 sati." },
+    { n:42, t:"Pića i napici u room service ponudi najmanje 16 sati." },
+    { n:43, t:"Aperitiv bar — radno vreme najmanje 12 sati." },
+  ]},
+  { id:"m05", title:"Smeštajna jedinica — površine i kreveti", note:"U garni hotelu porodična soba i apartman nisu obaveza. Najmanje 80% soba ima propisanu min. površinu; 20% može jednu kategoriju niže (kod kulturnog dobra moguće odstupanje).", items:[
+    { n:44, t:"Minimalna površina soba: jednokrevetna 16 m², dvokrevetna 20 m²." },
+    { n:48, t:"Krevet min. 100×200 cm ili francuski 140×200 cm za jednu osobu." },
+    { n:49, t:"Francuski krevet min. 180×200 cm za dve osobe." },
+    { n:51, t:"Higijenski umetak za zaštitu madraca." },
+    { n:52, t:"Dečji krevet na zahtev gosta." },
+    { n:53, t:"Dodatni jastuk na zahtev gosta." },
+    { n:56, t:"Dodatni pokrivač na zahtev gosta." },
+    { n:57, t:"Prekrivač za svaki krevet (najmanje do trećine dužine kreveta)." },
+  ]},
+  { id:"m06", title:"Oprema smeštajne jedinice", note:"Klimatizacija (st. 91): u zaštićenom kulturnom dobru bez mogućnosti individualne klime — SJ ima ventilator; ne odnosi se na objekte iznad 900 m n.v.", items:[
+    { n:58, t:"Usluga buđenja." },
+    { n:61, t:"Promena posteljine na zahtev gosta." },
+    { n:62, t:"Čiviluk za garderobu." },
+    { n:63, t:"Stalak za kofere." },
+    { n:65, t:"Garnitura za sedenje u sobi (sto i sedište sa naslonom)." },
+    { n:66, t:"Najmanje dve slobodne utičnice u smeštajnoj jedinici." },
+    { n:69, t:"Dodatno osvetljenje nad sobnim stolom." },
+    { n:70, t:"Ogledalo za celu figuru." },
+    { n:71, t:"Dekoracija zidova (slike, posteri, tapete, skulpture…)." },
+    { n:72, t:"Inventarska lista, cenovnik usluga i kućni red na srpskom i najmanje jednom stranom jeziku." },
+    { n:73, t:"Štampana ili elektronska obaveštenja o sadržajima i uslugama (srpski + strani jezik)." },
+    { n:74, t:"Meni sa ponudom jela u room service, sa cenovnikom." },
+    { n:76, t:"Obaveštenja „Ne uznemiravati” / „Molimo, pospremite” (srpski + strani jezik)." },
+    { n:77, t:"Pribor za pisanje u svakoj smeštajnoj jedinici." },
+    { n:78, t:"Pribor za šivenje u svakoj smeštajnoj jedinici." },
+    { n:79, t:"Pribor za čišćenje obuće i kašika za cipele u svakoj smeštajnoj jedinici." },
+    { n:83, t:"Vreća za veš." },
+    { n:85, t:"Bešumni minibar u najmanje 50% soba." },
+    { n:91, t:"Klimatizacija sa individualnim podešavanjem u smeštajnim jedinicama (izuzetak: kulturno dobro / preko 900 m n.v.)." },
+    { n:92, t:"Telefon sa mogućnošću direktnih veza iz svake smeštajne jedinice." },
+    { n:93, t:"Pristup internetu u smeštajnoj jedinici." },
+    { n:95, t:"Radio (može i preko TV prijemnika ili centralnog sistema)." },
+    { n:97, t:"Televizor sa daljinskim upravljačem u svakoj sobi." },
+    { n:98, t:"Spisak raspoloživih TV kanala." },
+    { n:99, t:"Satelitska ili kablovska antena." },
+    { n:101, t:"SOS poziv ili telefon u kupatilu smeštajne jedinice." },
+    { n:102, t:"Protivpožarni plan sa unutrašnje strane ulaznih vrata SJ ili u njihovoj blizini." },
+  ]},
+  { id:"m07", title:"Kupatilo", note:"", items:[
+    { n:106, t:"Tuš kabina ili kada sa paravanom dovoljne širine (zaštita od prskanja vode)." },
+    { n:107, t:"Prostirka za noge." },
+    { n:109, t:"Adapter 220/110 V za najmanje 25% smeštajnih jedinica." },
+    { n:112, t:"Pena za kupanje ili gel za tuširanje." },
+    { n:113, t:"Šampon." },
+    { n:114, t:"Kozmetički artikli (kapa za tuširanje, turpija, pribor za brijanje, četkica/pasta za zube, vlažne maramice…)." },
+    { n:116, t:"Sredstvo za neutralisanje mirisa ili osveživač prostora." },
+    { n:117, t:"Rezervni toalet papir." },
+    { n:118, t:"Higijenske kese." },
+    { n:119, t:"Dodatni peškir." },
+    { n:121, t:"Bade mantil na zahtev gosta." },
+    { n:122, t:"Papuče na zahtev gosta." },
+    { n:123, t:"Fen za kosu u svakoj sobi ili kupatilu." },
+  ]},
+  { id:"m08", title:"Kvalitet uređenja i čuvanje vrednosti", note:"Čuvanje vrednosti (st. 131/132) je alternativno — dovoljno je jedno od navedenih rešenja.", items:[
+    { n:128, t:"Prvoklasno uređenje i oprema — nameštaj iz manjih serija visokog kvaliteta; enterijer usklađen u obliku, boji i materijalu." },
+    { n:131, t:"Čuvanje vrednosti: centralni sef sa pojedinačnim kasetama za najmanje 30% SJ (ili pojedinačni sef u najmanje 20% SJ)." },
+  ]},
+  { id:"m09", title:"Ostali sadržaji i usluge", note:"", items:[
+    { n:134, t:"Klimatizacija u zajedničkim prostorijama za goste." },
+    { n:135, t:"Prostorija (ili deo prostorije) opremljena TV-om sa daljinskim upravljačem." },
+    { n:136, t:"Internet pristup u smeštajnim jedinicama." },
+    { n:137, t:"Širokopojasni internet u okviru javnih prostorija." },
+    { n:142, t:"Nošenje prtljaga gosta." },
+    { n:145, t:"Pranje i peglanje rublja gostiju." },
+    { n:148, t:"Prevoz gostiju hotelskim vozilom." },
+  ]},
+];
+
+const OPTIONAL = [
+  { id:"o01", title:"Spoljni izgled, parking i ulazi", items:[
+    { n:4, t:"Ekskluzivan spoljni izgled — materijali najvišeg kvaliteta.", pts:{type:"fixed", v:4} },
+    { n:10, t:"Natkriven pristup uključuje i turističke autobuse do glavnog ulaza (viši nivo st. 10).", pts:{type:"fixed", v:3} },
+    { n:11, t:"Poseban ulaz za prtljag.", pts:{type:"fixed", v:2} },
+  ]},
+  { id:"o02", title:"Recepcija — viši nivoi", items:[
+    { n:22, t:"Osoblje govori više od dva strana jezika (5★ nivo).", pts:{type:"fixed", v:2} },
+    { n:24, t:"Recepcija radi 24 sata (5★ nivo).", pts:{type:"fixed", v:2} },
+    { n:28, t:"Mogućnost zamene strane valute.", pts:{type:"fixed", v:3} },
+    { n:29, t:"Rezervacija putem elektronskih rezervacionih sistema.", pts:{type:"fixed", v:2} },
+  ]},
+  { id:"o03", title:"Lift — viši nivoi", items:[
+    { n:32, t:"Dodatni lift za goste.", pts:{type:"fixed", v:5} },
+    { n:33, t:"Lift za osoblje ili teretni lift za više od 3 nivoa.", pts:{type:"fixed", v:4} },
+    { n:34, t:"Lift za hranu (room service) za više od 3 nivoa.", pts:{type:"fixed", v:4} },
+  ]},
+  { id:"o04", title:"Doručak i piće — viši nivoi", items:[
+    { n:40, t:"Ponuda jela po posebnim standardima (internacionalni, verski, dijetalni, vegetarijanski…).", pts:{type:"fixed", v:2} },
+    { n:41, t:"Ponuda pića u doručkaonici 24 sata.", pts:{type:"fixed", v:1} },
+    { n:42, t:"Pića u room service ponudi 24 sata.", pts:{type:"fixed", v:2} },
+    { n:43, t:"Aperitiv bar — radno vreme 16 sati (viši nivo).", pts:{type:"fixed", v:2} },
+  ]},
+  { id:"o05", title:"Smeštajna jedinica — dodaci i viši nivoi", items:[
+    { n:45, t:"Porodične sobe (2 boda po sobi, najviše 8).", pts:{type:"unit", each:2, max:8} },
+    { n:46, t:"Apartmani tipa „studio” (2 boda po apartmanu, najviše 8).", pts:{type:"unit", each:2, max:8} },
+    { n:"46a", t:"Apartmani bez kuhinje (3 boda po apartmanu, najviše 9).", pts:{type:"unit", each:3, max:9} },
+    { n:"46b", t:"Apartmani sa kuhinjom (4 boda po apartmanu, najviše 12).", pts:{type:"unit", each:4, max:12} },
+    { n:47, t:"Površina 50% smeštajnih jedinica veća za 4 m² od propisane.", pts:{type:"fixed", v:4} },
+    { n:50, t:"Krevet 100×240 cm ili dodatak za produženje kreveta (5% ukupnog broja).", pts:{type:"fixed", v:1} },
+    { n:54, t:"Dva jastuka za svaki ležaj/gosta.", pts:{type:"fixed", v:2} },
+    { n:55, t:"Izbor jastuka od različitih materijala (perje, memorijska pena, antialergijski…).", pts:{type:"fixed", v:3} },
+    { n:59, t:"Budilnik u svim smeštajnim jedinicama.", pts:{type:"fixed", v:1} },
+    { n:60, t:"Dodatno pospremanje smeštajne jedinice uveče.", pts:{type:"fixed", v:1} },
+    { n:64, t:"Cipelarnik.", pts:{type:"fixed", v:1} },
+    { n:67, t:"Slobodan utikač sa stalnim napajanjem (nezavisan od kartice).", pts:{type:"fixed", v:1} },
+    { n:68, t:"Prekidač pored ležaja za regulisanje kompletnog osvetljenja.", pts:{type:"fixed", v:2} },
+  ]},
+  { id:"o06", title:"Oprema smeštajne jedinice — dodatno", items:[
+    { n:75, t:"Informacije o turističkim sadržajima regiona.", pts:{type:"fixed", v:1} },
+    { n:80, t:"Dnevne novine na zahtev gosta.", pts:{type:"fixed", v:1} },
+    { n:81, t:"Časopisi na zahtev gosta.", pts:{type:"fixed", v:2} },
+    { n:82, t:"Oprema za peglanje.", pts:{type:"variant", opts:[{l:"na zahtev gosta (1)", v:1},{l:"u svakoj sobi (2)", v:2}]} },
+    { n:84, t:"Električni aparat za grejanje vode (kafa/čaj) sa priborom.", pts:{type:"fixed", v:2} },
+    { n:86, t:"Vrata sa zvučnom izolacijom ili dupla vrata.", pts:{type:"variant", opts:[{l:"50% SJ (3)", v:3},{l:"svaka SJ (4)", v:4}]} },
+    { n:87, t:"Špijunka.", pts:{type:"fixed", v:2} },
+    { n:88, t:"Dodatna oprema za zaključavanje vrata.", pts:{type:"fixed", v:2} },
+    { n:89, t:"Prozori sa zvučnom izolacijom.", pts:{type:"variant", opts:[{l:"50% SJ (3)", v:3},{l:"svaka SJ (4)", v:4}]} },
+    { n:90, t:"Potpuno zamračenje sobe (black out).", pts:{type:"fixed", v:2} },
+    { n:94, t:"Računar.", pts:{type:"variant", opts:[{l:"na zahtev gosta (3)", v:3},{l:"u svakoj SJ (4)", v:4}]} },
+    { n:96, t:"CD/DVD plejer ili iPod na zahtev gosta.", pts:{type:"fixed", v:2} },
+  ]},
+  { id:"o07", title:"Kupatilo — dodatno", items:[
+    { n:104, t:"Najmanje 30% SJ sa odvojenim toaletom.", pts:{type:"fixed", v:3} },
+    { n:105, t:"Površina 80% kupatila najmanje 5 m².", pts:{type:"fixed", v:2} },
+    { n:108, t:"Bide.", pts:{type:"fixed", v:2} },
+    { n:110, t:"Kozmetičko ogledalo.", pts:{type:"fixed", v:1} },
+    { n:111, t:"Sušači peškira.", pts:{type:"fixed", v:2} },
+    { n:115, t:"Sredstva za skidanje šminke.", pts:{type:"fixed", v:1} },
+    { n:120, t:"Dnevna promena peškira na zahtev gosta.", pts:{type:"fixed", v:1} },
+    { n:121, t:"Bade mantil u svakoj smeštajnoj jedinici (viši nivo).", pts:{type:"fixed", v:3} },
+    { n:122, t:"Papuče u svakoj smeštajnoj jedinici (viši nivo).", pts:{type:"fixed", v:3} },
+    { n:124, t:"Vaga.", pts:{type:"fixed", v:1} },
+    { n:125, t:"Stolica u kupatilu.", pts:{type:"fixed", v:2} },
+    { n:126, t:"Radio ozvučenje u kupatilu.", pts:{type:"fixed", v:2} },
+  ]},
+  { id:"o08", title:"Kvalitet, sef i pristupačnost", items:[
+    { n:129, t:"Ekskluzivno uređenje i oprema (jedinstven dizajn, luksuz).", pts:{type:"fixed", v:4} },
+    { n:132, t:"Pojedinačni sef za čuvanje vrednosti.", pts:{type:"variant", opts:[{l:"najmanje 30% SJ (3)", v:3},{l:"svaka SJ (4)", v:4}]} },
+    { n:133, t:"Pristupačnost za osobe sa umanjenim telesnim sposobnostima (bez prepreka, kat. A–E) — +3 za svaku narednu sobu.", pts:{type:"variant", opts:[{l:"Kategorija A (5)", v:5},{l:"Kategorija B (6)", v:6},{l:"Kategorija C (5)", v:5},{l:"Kategorija D (5)", v:5},{l:"Kategorija E (5)", v:5}]} },
+  ]},
+  { id:"o09", title:"Ostali sadržaji i usluge", items:[
+    { n:138, t:"Dodatni televizor sa daljinskim u apartmanu.", pts:{type:"fixed", v:2} },
+    { n:139, t:"Vratar.", pts:{type:"fixed", v:2} },
+    { n:140, t:"Concierge.", pts:{type:"fixed", v:2} },
+    { n:141, t:"Kolica za prenos prtljaga na raspolaganju gostima.", pts:{type:"fixed", v:1} },
+    { n:143, t:"Aparat za čišćenje obuće u holu ili smeštajnom delu.", pts:{type:"fixed", v:1} },
+    { n:144, t:"Čišćenje obuće gostiju.", pts:{type:"fixed", v:1} },
+    { n:146, t:"Hemijsko čišćenje.", pts:{type:"fixed", v:2} },
+    { n:147, t:"Usluge šivenja.", pts:{type:"fixed", v:2} },
+    { n:149, t:"Bašta ili terasa (2 boda po sadržaju, najviše 6).", pts:{type:"unit", each:2, max:6} },
+    { n:150, t:"Sala za sastanke (poslovni salon).", pts:{type:"fixed", v:3} },
+    { n:151, t:"Prostorija za banket.", pts:{type:"fixed", v:3} },
+    { n:152, t:"Sala za konferencije.", pts:{type:"fixed", v:5} },
+    { n:153, t:"Animacija i zabava (diskoteka, noćni klub, kazino…) — 3 boda po sadržaju, najviše 6.", pts:{type:"unit", each:3, max:6} },
+    { n:154, t:"Butici i trgovine (2 boda po sadržaju, najviše 6).", pts:{type:"unit", each:2, max:6} },
+    { n:155, t:"Biblioteka (izdvojena prostorija).", pts:{type:"fixed", v:3} },
+    { n:156, t:"Turistička agencija.", pts:{type:"fixed", v:3} },
+    { n:157, t:"Banka.", pts:{type:"fixed", v:3} },
+    { n:158, t:"Pošta.", pts:{type:"fixed", v:3} },
+    { n:159, t:"Prostorija za igru dece.", pts:{type:"fixed", v:3} },
+    { n:160, t:"Igralište za decu.", pts:{type:"fixed", v:3} },
+    { n:161, t:"Profesionalno osoblje za čuvanje dece.", pts:{type:"fixed", v:2} },
+    { n:162, t:"Animator.", pts:{type:"fixed", v:2} },
+    { n:163, t:"Obezbeđene lekarske usluge.", pts:{type:"fixed", v:2} },
+    { n:164, t:"Sportsko-rekreativni sadržaji (bilijar, stoni tenis, kuglana…) — 2 boda po sadržaju, najviše 6.", pts:{type:"unit", each:2, max:6} },
+  ]},
+  { id:"o10", title:"Sport, wellness i rekreacija", items:[
+    { n:165, t:"Kapaciteti za sport i rekreaciju (tereni, sale…) — 3 boda po sadržaju, najviše 9.", pts:{type:"unit", each:3, max:9} },
+    { n:166, t:"Fitnes prostorija sa najmanje 4 sprave.", pts:{type:"fixed", v:4} },
+    { n:167, t:"Solarijum.", pts:{type:"fixed", v:3} },
+    { n:168, t:"Masaža.", pts:{type:"fixed", v:2} },
+    { n:169, t:"Bazen za masažu (đakuzi).", pts:{type:"fixed", v:3} },
+    { n:170, t:"Parno kupatilo.", pts:{type:"fixed", v:4} },
+    { n:171, t:"Sauna.", pts:{type:"fixed", v:4} },
+    { n:172, t:"Kozmetički salon.", pts:{type:"fixed", v:3} },
+    { n:173, t:"Frizerski salon.", pts:{type:"fixed", v:3} },
+    { n:174, t:"Odeljenje za vodenu terapiju.", pts:{type:"fixed", v:5} },
+    { n:175, t:"Bazen za plivanje.", pts:{type:"variant", opts:[{l:"otvoren (8)", v:8},{l:"zatvoren (10)", v:10}]} },
+    { n:176, t:"Bazen za decu.", pts:{type:"variant", opts:[{l:"otvoren (4)", v:4},{l:"zatvoren (6)", v:6}]} },
+    { n:177, t:"Iznajmljivanje sportske opreme.", pts:{type:"fixed", v:2} },
+    { n:178, t:"Uređena plaža ili travnjak (park) za goste.", pts:{type:"fixed", v:3} },
+    { n:179, t:"Oznaka Plava zastava.", pts:{type:"fixed", v:3} },
+    { n:180, t:"Mogućnost smeštaja kućnih ljubimaca.", pts:{type:"fixed", v:3} },
+    { n:181, t:"Poseban ulaz za prtljag.", pts:{type:"fixed", v:2} },
+    { n:182, t:"Sistematično anketiranje gostiju.", pts:{type:"fixed", v:2} },
+    { n:183, t:"Sistematično upravljanje žalbama.", pts:{type:"fixed", v:2} },
+    { n:184, t:"Izveštaj o eksternom istraživanju zadovoljstva gostiju.", pts:{type:"fixed", v:4} },
+    { n:185, t:"Pristup i saobraćajna povezanost.", pts:{type:"variant", opts:[{l:"dobar (1)", v:1},{l:"odličan (2)", v:2}]} },
+  ]},
+  { id:"o11", title:"Eko kriterijumi", items:[
+    { n:186, t:"Položaj objekta na lokaciji.", pts:{type:"variant", opts:[{l:"dobar (1)", v:1},{l:"odličan (2)", v:2},{l:"ekskluzivan (3)", v:3}]} },
+    { n:187, t:"Eko oznaka (ISO 14001, Zeleni ključ, EU ecolabel, Green Globe, Energy Star, Green Seal…).", pts:{type:"fixed", v:12} },
+    { n:188, t:"Korišćenje energije iz obnovljivih izvora.", pts:{type:"fixed", v:3} },
+    { n:189, t:"Ušteda struje štednim sijalicama / automatsko uklj-isklj rasvete u zajedničkim prostorijama.", pts:{type:"fixed", v:2} },
+    { n:190, t:"Automatsko gašenje svetla/klime u SJ nakon odlaska gosta.", pts:{type:"fixed", v:2} },
+    { n:191, t:"Obaveštenja o smanjenju nepotrebnog pranja peškira i posteljine.", pts:{type:"fixed", v:1} },
+    { n:192, t:"Sortiranje otpada.", pts:{type:"fixed", v:2} },
+  ]},
+];
+
+const EXCEPTIONS = [
+  { t:"Parking i garaže (st. 5–7, nap. 3)", s:"Obaveza parkinga/garaža i natkrivenog pristupa NE odnosi se na objekte u užem gradskom jezgru ili u okviru nepokretnog kulturnog dobra i zaštićene okoline.", d:"Priložiti urbanistički/statusni osnov (zona, kulturno dobro). Sama adresa nije dokaz." },
+  { t:"Ulazi (st. 9–10, nap. 5–8)", s:"Kod garni hotela u gradskom jezgru ili kulturnom dobru moguće je odstupanje od standarda za natkriven ulaz i natkriven pristup vozilima.", d:"Dokumentovati status objekta." },
+  { t:"Lift (st. 31, nap. 13–15)", s:"Kod garni hotela u okviru kulturnog dobra moguće je odstupanje od standarda za liftove. Dva lifta ako 4★ ima preko 60 SJ.", d:"Proveriti broj nivoa i tehničke mogućnosti." },
+  { t:"Klimatizacija (st. 91, nap. 42)", s:"U zaštićenom kulturnom dobru bez mogućnosti klime sa individualnim podešavanjem — SJ ima ventilator. Ne odnosi se na objekte iznad 900 m n.v.", d:"Dokumentovati tehničku (ne)mogućnost." },
+  { t:"Minimalne površine SJ (st. 44, nap. 22)", s:"Najmanje 80% soba ima min. površinu za kategoriju; 20% može jednu kategoriju niže. Kod kulturnog dobra moguće odstupanje.", d:"Proveriti strukturu i broj soba." },
+  { t:"Garnitura za sedenje u sobi (st. 65, nap. 34)", s:"Kod kulturnog dobra i gde 20% soba ima manju površinu — moguće je odstupanje.", d:"" },
+  { t:"Porodične sobe i apartmani (nap. 21)", s:"U garni hotelu postojanje „porodične sobe” i „apartmana” nije obaveza (ali se boduje ako postoje).", d:"" },
+  { t:"Bodovanje (član 20, nap. 72)", s:"4★ garni = svi „M” elementi + najmanje 90 bodova. Bodovi: (1) „M” elementi za višu kategoriju (5★) i (2) elementi koji nisu obavezni ni za jednu kategoriju.", d:"" },
+  { t:"Izvor i tačnost prepisa", s:"Prilog 2 je prepisan sa skeniranih slika zvaničnog dokumenta (ugostitelji_84_2016, „Sl. glasnik RS” 83/2016). „M” oznake po kolonama uporediti sa izvornikom pre zvanične upotrebe.", d:"Kod spora merodavan je važeći propis." },
+];
+
+/* ===== LOGIKA ===== */
+const LS = "ov15_garni_ceklista_v1";
+let state = load();
+function load(){ try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch(e){ return {}; } }
+function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
+function g(k,d){ return (k in state) ? state[k] : d; }
+function s(k,v){ state[k]=v; save(); }
+const GOAL = 90;
+const CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+
+function renderMandatory(){
+  const host = document.getElementById("mSections");
+  let total = 0;
+  host.innerHTML = MANDATORY.map(sec => {
+    const rows = sec.items.map((it,i) => {
+      total++;
+      const key = sec.id+"-"+i;
+      const on = g("m_"+key,false);
+      return '<label class="item '+(on?'checked':'')+'"><input type="checkbox" class="box" data-mk="'+key+'" '+(on?'checked':'')+'><span class="num">'+it.n+'</span><span class="txt">'+it.t+'</span><span></span></label>';
+    }).join("");
+    return '<div class="section collapsed"><div class="sec-head" data-toggle="'+sec.id+'">'+CHEV+'<span class="sec-title">'+sec.title+'</span><span class="sec-count" data-count="'+sec.id+'"></span></div><div class="sec-body">'+rows+(sec.note?'<div class="sec-note">'+sec.note+'</div>':'')+'</div></div>';
+  }).join("");
+  document.getElementById("mTot").textContent = total;
+  updateMandatoryCounts();
+}
+function updateMandatoryCounts(){
+  let done=0,total=0;
+  MANDATORY.forEach(sec => {
+    let d=0;
+    sec.items.forEach((it,i)=>{ total++; if(g("m_"+sec.id+"-"+i,false)){d++;done++;} });
+    const el=document.querySelector('[data-count="'+sec.id+'"]');
+    if(el){ el.textContent=d+" / "+sec.items.length; el.classList.toggle("done",d===sec.items.length); }
+  });
+  document.getElementById("mDone").textContent=done;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById("mFill").style.width=pct+"%";
+  document.getElementById("tabBadgeM").textContent=done+"/"+total;
+}
+function renderOptional(){
+  const host = document.getElementById("pSections");
+  host.innerHTML = OPTIONAL.map(sec => {
+    const rows = sec.items.map((it,i) => {
+      const key = sec.id+"-"+i;
+      let ctrl="";
+      if(it.pts.type==="fixed"){
+        const on=g("p_"+key,false);
+        ctrl='<input type="checkbox" class="box optbox" data-pk="'+key+'" '+(on?'checked':'')+'>';
+        return itemRow(key,it,ctrl,'<span class="pts-tag '+(on?'on':'')+'" data-tag="'+key+'">'+it.pts.v+' b</span>');
+      }
+      if(it.pts.type==="variant"){
+        const sel=g("pv_"+key,"");
+        const opts='<option value="">—</option>'+it.pts.opts.map(o=>'<option value="'+o.v+'" '+(sel==String(o.v)?'selected':'')+'>'+o.l+'</option>').join("");
+        ctrl='<select class="optsel" data-pk="'+key+'">'+opts+'</select>';
+        const cur=sel?sel:0;
+        return itemRow(key,it,ctrl,'<span class="pts-tag '+(cur>0?'on':'')+'" data-tag="'+key+'">'+cur+' b</span>',true);
+      }
+      if(it.pts.type==="unit"){
+        const q=g("pq_"+key,"");
+        ctrl='<input type="number" min="0" class="qty" data-pk="'+key+'" value="'+q+'" placeholder="0"><span style="font-size:11px;color:var(--ink-faint)">×'+it.pts.each+', max '+it.pts.max+'</span>';
+        const val=unitVal(q,it.pts.each,it.pts.max);
+        return itemRow(key,it,ctrl,'<span class="pts-tag '+(val>0?'on':'')+'" data-tag="'+key+'">'+val+' b</span>',true);
+      }
+    }).join("");
+    return '<div class="section collapsed"><div class="sec-head" data-togglep="'+sec.id+'">'+CHEV+'<span class="sec-title">'+sec.title+'</span><span class="sec-count" data-pcount="'+sec.id+'"></span></div><div class="sec-body">'+rows+'</div></div>';
+  }).join("");
+  updateScore();
+}
+function itemRow(key,it,ctrl,tag,wide){
+  return '<div class="item" style="'+(wide?'grid-template-columns:26px 42px 1fr auto':'')+'"><span style="width:21px"></span><span class="num">'+it.n+'</span><span class="txt">'+it.t+'</span><span class="ctrl">'+ctrl+' '+tag+'</span></div>';
+}
+function unitVal(q,each,max){ const n=parseInt(q,10); if(!n||n<0) return 0; return Math.min(n*each,max); }
+function updateScore(){
+  let score=0;
+  OPTIONAL.forEach(sec => {
+    let secScore=0;
+    sec.items.forEach((it,i)=>{
+      const key=sec.id+"-"+i; let v=0;
+      if(it.pts.type==="fixed"&&g("p_"+key,false)) v=it.pts.v;
+      else if(it.pts.type==="variant"){ const sel=g("pv_"+key,""); if(sel) v=parseInt(sel,10); }
+      else if(it.pts.type==="unit") v=unitVal(g("pq_"+key,""),it.pts.each,it.pts.max);
+      score+=v; secScore+=v;
+      const tag=document.querySelector('[data-tag="'+key+'"]');
+      if(tag){ tag.textContent=v+" b"; tag.classList.toggle("on",v>0); }
+    });
+    const c=document.querySelector('[data-pcount="'+sec.id+'"]');
+    if(c){ c.textContent=secScore+" b"; c.classList.toggle("done",secScore>0); }
+  });
+  document.getElementById("pScore").textContent=score;
+  const pct=Math.min(100,Math.round(score/GOAL*100));
+  document.getElementById("pFill").style.width=pct+"%";
+  document.getElementById("pPct").textContent=pct+"%";
+  document.getElementById("tabBadgeP").textContent=score+"/"+GOAL;
+  document.getElementById("scorePill").classList.toggle("hit",score>=GOAL);
+}
+function renderExceptions(){
+  document.getElementById("excBody").innerHTML = EXCEPTIONS.map(e=>'<tr><td><b>'+e.t+'</b></td><td>'+e.s+'</td><td>'+(e.d||"—")+'</td></tr>').join("");
+}
+document.addEventListener("change", e => {
+  const t=e.target;
+  if(t.dataset.mk){ s("m_"+t.dataset.mk,t.checked); t.closest(".item").classList.toggle("checked",t.checked); updateMandatoryCounts(); }
+  else if(t.dataset.pk && t.classList.contains("optbox")){ s("p_"+t.dataset.pk,t.checked); updateScore(); }
+  else if(t.dataset.pk && t.classList.contains("optsel")){ s("pv_"+t.dataset.pk,t.value); updateScore(); }
+  else if(t.dataset.pk && t.classList.contains("qty")){ s("pq_"+t.dataset.pk,t.value); updateScore(); }
+});
+document.addEventListener("click", e => {
+  const tg=e.target.closest("[data-toggle]");
+  if(tg){ tg.closest(".section").classList.toggle("collapsed"); return; }
+  const tgp=e.target.closest("[data-togglep]");
+  if(tgp){ tgp.closest(".section").classList.toggle("collapsed"); return; }
+});
+document.getElementById("tabs").addEventListener("click", e => {
+  const b=e.target.closest(".tab"); if(!b) return;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("panel-"+b.dataset.tab).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+renderMandatory();
+renderOptional();
+renderExceptions();
+</script>
+</body>
+</html>
+h
