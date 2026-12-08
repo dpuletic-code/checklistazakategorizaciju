@@ -60,7 +60,7 @@ body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-heigh
 .sec-body{padding:4px 20px 8px}
 .item{display:grid;grid-template-columns:26px 42px 1fr auto;gap:12px;align-items:start;padding:13px 4px;border-top:1px solid var(--line)}
 .item.filtered-out{display:none}
-.section.filtered-out,#excBody tr.filtered-out{display:none}
+.section.filtered-out,#excBody tr.filtered-out,.search-note.filtered-out{display:none}
 .item:first-child{border-top:none}
 .item .box{appearance:none;-webkit-appearance:none;width:21px;height:21px;margin-top:1px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--paper-2);cursor:pointer;position:relative;transition:all .15s ease;flex-shrink:0}
 .item .box:hover{border-color:var(--blue)}
@@ -100,6 +100,8 @@ h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10p
   .item.filtered-out{display:grid!important}
   .section.filtered-out{display:block!important}
   #excBody tr.filtered-out{display:table-row!important}
+  .search-note.filtered-out{display:block!important}
+  thead.search-note.filtered-out{display:table-header-group!important}
   .section{break-inside:avoid;box-shadow:none}
 }
 @media (max-width:620px){
@@ -158,22 +160,22 @@ h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10p
   </section>
 
   <section class="panel" id="panel-izuzeci">
-    <h2 class="blk">Izuzeci koje proveriti pre ocenjivanja</h2>
+    <h2 class="blk search-note">Izuzeci koje proveriti pre ocenjivanja</h2>
     <div class="tbl-wrap">
       <table class="grid">
-        <thead><tr><th style="width:26%">Tema / stavke</th><th>Šta piše u Prilogu 2</th><th style="width:26%">Šta dokumentovati</th></tr></thead>
+        <thead class="search-note"><tr><th style="width:26%">Tema / stavke</th><th>Šta piše u Prilogu 2</th><th style="width:26%">Šta dokumentovati</th></tr></thead>
         <tbody id="excBody"></tbody>
       </table>
     </div>
-    <h3 class="blk">Šta je uključeno — i kako je modelovano</h3>
-    <ul class="conclusion">
+    <h3 class="blk search-note">Šta je uključeno — i kako je modelovano</h3>
+    <ul class="conclusion search-note">
       <li>Izdvojen je <b>Prilog 2 — Standardi za razvrstavanje garni hotela u kategorije</b>, sa fokusom na <b>4★</b> (prag <b>90 bodova</b>, član 20). Sačuvani su redni brojevi izvornika 1–192.</li>
       <li>Kartica <b>Obavezni uslovi</b> sadrži elemente označene „M” za 4★. Kartica <b>Izborni bodovi</b> sadrži elemente koji nisu obaveza za 4★, kao i „M” elemente za 5★ (priznaju se kao bodovi, član 20 / napomena 72).</li>
       <li>Garni razlika: umesto punog restorana propisana je <b>doručkaonica</b> — noćenje i doručak (priprema ili ketering). Porodične sobe i apartmani nisu obaveza.</li>
       <li>Kod varijantnih stavki u obavezne je uzet nivo koji je „M” za 4★; viši nivoi su prebačeni u izborne bodove.</li>
     </ul>
-    <h3 class="blk">Izvor</h3>
-    <div class="srclist">
+    <h3 class="blk search-note">Izvor</h3>
+    <div class="srclist search-note">
       <p>Prilog 2 je prepisan sa <b>skeniranih slika zvaničnog dokumenta</b> (<b>ugostitelji_84_2016</b>, „Sl. glasnik RS”, br. <b>83/2016</b>). „M” oznake po kolonama (1★–5★) čitane su sa skenova — <b>preporučuje se provera spornih stavki sa izvornikom</b> pre zvanične upotrebe.</p>
       <p>Pun tekst pravilnika: <a href="https://www.paragraf.rs/propisi/pravilnik-standardima-kategorizaciju-ugostiteljskih-objekata-smestaj.html" target="_blank" rel="noopener">paragraf.rs</a>. Pragovi za garni (član 20): 1★=35, 2★=55, 3★=70, 4★=90, 5★=110.</p>
       <p>Pripremljeno: 21.09.2026. Provera kasnijih izmena i aktuelnog pravnog važenja: <b>nije izvršena</b>.</p>
@@ -592,6 +594,11 @@ function applySearch(raw){
     const ok=itemMatches("", tr.textContent, q);
     tr.classList.toggle("filtered-out", !ok);
     if(ok && active && active.contains(tr)) activeShown++;
+  });
+  document.querySelectorAll(".search-note").forEach(el=>{
+    const ok=!q.trim() || itemMatches("", el.textContent, q);
+    el.classList.toggle("filtered-out", !ok);
+    if(ok && q.trim() && active && active.contains(el)) activeShown++;
   });
   const empty=document.getElementById("nohits");
   if(empty){

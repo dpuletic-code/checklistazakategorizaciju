@@ -52,6 +52,9 @@ test("pretraga nalazi stavku po broju i bez kvačica", () => {
   assert.match(apply, /sec-title/);
   assert.match(apply, /panel\.active/);
   assert.match(apply, /ovoj kartici/);
+  assert.match(apply, /search-note/);
+  assert.match(html, /class="conclusion search-note"/);
+  assert.match(html, /class="srclist search-note"/);
   assert.match(html, /\.item\.filtered-out\{display:none\}/);
   const itemRule = html.indexOf(".item{display:grid");
   const hideRule = html.indexOf(".item.filtered-out{display:none}");
