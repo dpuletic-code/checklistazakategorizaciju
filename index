@@ -424,8 +424,16 @@ const EXCEPTIONS = [
 /* ===== LOGIKA ===== */
 const LS = "ov15_garni_ceklista_v1";
 let state = load();
-function load(){ try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch(e){ return {}; } }
-function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
+function normalizeState(v){
+  if(!v || typeof v!=="object" || Array.isArray(v)) return {};
+  return v;
+}
+function stateFromStorage(raw){
+  try { return normalizeState(JSON.parse(raw)); }
+  catch(e){ return {}; }
+}
+function load(){ try { return stateFromStorage(localStorage.getItem(LS)); } catch(e){ return {}; } }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){} }
 function g(k,d){ return (k in state) ? state[k] : d; }
 function s(k,v){ state[k]=v; save(); }
 const GOAL = 90;
