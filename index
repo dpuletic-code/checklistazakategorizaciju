@@ -347,7 +347,7 @@ const OPTIONAL = [
   { id:"o08", title:"Kvalitet, sef i pristupačnost", items:[
     { n:129, t:"Ekskluzivno uređenje i oprema (jedinstven dizajn, luksuz).", pts:{type:"fixed", v:4} },
     { n:132, t:"Pojedinačni sef za čuvanje vrednosti.", pts:{type:"variant", opts:[{l:"najmanje 30% SJ (3)", v:3},{l:"svaka SJ (4)", v:4}]} },
-    { n:133, t:"Pristupačnost za osobe sa umanjenim telesnim sposobnostima (bez prepreka, kat. A–E) — +3 za svaku narednu sobu.", pts:{type:"variant", opts:[{l:"Kategorija A (5)", v:5},{l:"Kategorija B (6)", v:6},{l:"Kategorija C (5)", v:5},{l:"Kategorija D (5)", v:5},{l:"Kategorija E (5)", v:5}]} },
+    { n:133, t:"Pristupačnost za osobe sa umanjenim telesnim sposobnostima (bez prepreka, kat. A–E) — +3 za svaku narednu sobu.", pts:{type:"variant", extraEach:3, opts:[{l:"Kategorija A (5)", v:5},{l:"Kategorija B (6)", v:6},{l:"Kategorija C (5)", v:5},{l:"Kategorija D (5)", v:5},{l:"Kategorija E (5)", v:5}]} },
   ]},
   { id:"o09", title:"Ostali sadržaji i usluge", items:[
     { n:138, t:"Dodatni televizor sa daljinskim u apartmanu.", pts:{type:"fixed", v:2} },
@@ -474,7 +474,12 @@ function renderOptional(){
         const sel=g("pv_"+key,"");
         const opts='<option value="">—</option>'+it.pts.opts.map(o=>'<option value="'+o.v+'" '+(sel==String(o.v)?'selected':'')+'>'+o.l+'</option>').join("");
         ctrl='<select class="optsel" data-pk="'+key+'">'+opts+'</select>';
-        const cur=sel?sel:0;
+        if(it.pts.extraEach){
+          const x=g("px_"+key,"");
+          ctrl+='<input type="number" min="0" class="qty" data-px="'+key+'" value="'+x+'" placeholder="0"><span style="font-size:11px;color:var(--ink-faint)">naredne ×'+it.pts.extraEach+'</span>';
+        }
+        const base=sel?parseInt(sel,10)||0:0;
+        const cur=base + extraRoomPoints(it, !!sel, g("px_"+key,""));
         return itemRow(key,it,ctrl,'<span class="pts-tag '+(cur>0?'on':'')+'" data-tag="'+key+'">'+cur+' b</span>',true);
       }
       if(it.pts.type==="unit"){
@@ -492,6 +497,10 @@ function itemRow(key,it,ctrl,tag,wide){
   return '<div class="item" style="'+(wide?'grid-template-columns:26px 42px 1fr auto':'')+'"><span style="width:21px"></span><span class="num">'+it.n+'</span><span class="txt">'+it.t+'</span><span class="ctrl">'+ctrl+' '+tag+'</span></div>';
 }
 function unitVal(q,each,max){ const n=parseInt(q,10); if(!n||n<0) return 0; return Math.min(n*each,max); }
+function extraRoomPoints(it, selected, raw){
+  if(!selected || !it.pts.extraEach) return 0;
+  return unitVal(raw, it.pts.extraEach, Number.POSITIVE_INFINITY);
+}
 function updateScore(){
   let score=0;
   OPTIONAL.forEach(sec => {
@@ -499,7 +508,7 @@ function updateScore(){
     sec.items.forEach((it,i)=>{
       const key=sec.id+"-"+i; let v=0;
       if(it.pts.type==="fixed"&&g("p_"+key,false)) v=it.pts.v;
-      else if(it.pts.type==="variant"){ const sel=g("pv_"+key,""); if(sel) v=parseInt(sel,10); }
+      else if(it.pts.type==="variant"){ const sel=g("pv_"+key,""); if(sel) v=(parseInt(sel,10)||0)+extraRoomPoints(it, true, g("px_"+key,"")); }
       else if(it.pts.type==="unit") v=unitVal(g("pq_"+key,""),it.pts.each,it.pts.max);
       score+=v; secScore+=v;
       const tag=document.querySelector('[data-tag="'+key+'"]');
@@ -524,6 +533,7 @@ document.addEventListener("change", e => {
   else if(t.dataset.pk && t.classList.contains("optbox")){ s("p_"+t.dataset.pk,t.checked); updateScore(); }
   else if(t.dataset.pk && t.classList.contains("optsel")){ s("pv_"+t.dataset.pk,t.value); updateScore(); }
   else if(t.dataset.pk && t.classList.contains("qty")){ s("pq_"+t.dataset.pk,t.value); updateScore(); }
+  else if(t.dataset.px){ s("px_"+t.dataset.px,t.value); updateScore(); }
 });
 document.addEventListener("click", e => {
   const tg=e.target.closest("[data-toggle]");
