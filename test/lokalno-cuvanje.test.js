@@ -38,6 +38,7 @@ test("oštećen zapis ne postaje stanje liste", () => {
     vm.runInContext(src + "\nthis.stateFromStorage=stateFromStorage;", sandbox);
     read = sandbox.stateFromStorage;
     assert.match(extractFunction(script, "save"), /try\s*\{/);
+    assert.match(extractFunction(script, "load"), /try\s*\{/);
     assert.match(extractFunction(script, "load"), /stateFromStorage/);
   } else {
     read = (raw) => {

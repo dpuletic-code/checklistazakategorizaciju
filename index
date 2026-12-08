@@ -432,7 +432,7 @@ function stateFromStorage(raw){
   try { return normalizeState(JSON.parse(raw)); }
   catch(e){ return {}; }
 }
-function load(){ return stateFromStorage(localStorage.getItem(LS)); }
+function load(){ try { return stateFromStorage(localStorage.getItem(LS)); } catch(e){ return {}; } }
 function save(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){} }
 function g(k,d){ return (k in state) ? state[k] : d; }
 function s(k,v){ state[k]=v; save(); }
