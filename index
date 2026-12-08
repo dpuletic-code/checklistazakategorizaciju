@@ -491,7 +491,18 @@ function renderOptional(){
 function itemRow(key,it,ctrl,tag,wide){
   return '<div class="item" style="'+(wide?'grid-template-columns:26px 42px 1fr auto':'')+'"><span style="width:21px"></span><span class="num">'+it.n+'</span><span class="txt">'+it.t+'</span><span class="ctrl">'+ctrl+' '+tag+'</span></div>';
 }
-function unitVal(q,each,max){ const n=parseInt(q,10); if(!n||n<0) return 0; return Math.min(n*each,max); }
+function commitQty(raw){
+  const s=String(raw ?? "").trim();
+  if(s==="") return "";
+  const n=Number(s);
+  if(!Number.isFinite(n) || n<0 || !Number.isInteger(n)) return "";
+  return String(n);
+}
+function unitVal(q,each,max){
+  const s=commitQty(q);
+  if(!s) return 0;
+  return Math.min(Number(s)*each, max);
+}
 function updateScore(){
   let score=0;
   OPTIONAL.forEach(sec => {
@@ -523,7 +534,7 @@ document.addEventListener("change", e => {
   if(t.dataset.mk){ s("m_"+t.dataset.mk,t.checked); t.closest(".item").classList.toggle("checked",t.checked); updateMandatoryCounts(); }
   else if(t.dataset.pk && t.classList.contains("optbox")){ s("p_"+t.dataset.pk,t.checked); updateScore(); }
   else if(t.dataset.pk && t.classList.contains("optsel")){ s("pv_"+t.dataset.pk,t.value); updateScore(); }
-  else if(t.dataset.pk && t.classList.contains("qty")){ s("pq_"+t.dataset.pk,t.value); updateScore(); }
+  else if(t.dataset.pk && t.classList.contains("qty")){ const clean=commitQty(t.value); t.value=clean; s("pq_"+t.dataset.pk,clean); updateScore(); }
 });
 document.addEventListener("click", e => {
   const tg=e.target.closest("[data-toggle]");
