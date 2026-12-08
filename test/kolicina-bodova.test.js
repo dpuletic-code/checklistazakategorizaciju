@@ -49,6 +49,9 @@ test("količina mora biti ceo broj da bi dala bodove", () => {
     assert.equal(sandbox.commitQty("2e2"), "200");
     assert.equal(sandbox.commitQty("4"), "4");
     assert.equal(sandbox.commitQty(""), "");
-    assert.match(script, /commitQty\(t\.value\)/);
+    assert.match(script, /function applyQty/);
+    assert.match(extractFunction(script, "applyQty"), /badInput/);
+    assert.match(extractFunction(script, "applyQty"), /el\.value="0"/);
+    assert.match(extractFunction(script, "renderOptional"), /commitQty\(/);
   }
 });
