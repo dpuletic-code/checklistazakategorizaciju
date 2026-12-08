@@ -37,11 +37,10 @@ test("naredne sobe pristupačnosti donose po 3 boda", () => {
   vm.runInContext(data + "\nthis.OPTIONAL=OPTIONAL;", sandbox);
   const item = sandbox.OPTIONAL.flatMap((sec) => sec.items).find((it) => it.n === 133);
   assert.equal(item.pts.extraEach, 3);
-  const fn = extractFunction(script, "extraRoomPoints");
-  const unit = extractFunction(script, "unitVal");
-  assert.ok(fn, "nedostaje extraRoomPoints");
-  assert.ok(unit);
-  vm.runInContext(unit + "\n" + fn + "\nthis.extraRoomPoints=extraRoomPoints;", sandbox);
+  const parts = ["commitQty", "unitVal", "extraRoomPoints"].map((name) => extractFunction(script, name)).filter(Boolean);
+  assert.ok(parts.some((src) => src.startsWith("function extraRoomPoints")), "nedostaje extraRoomPoints");
+  assert.ok(parts.some((src) => src.startsWith("function unitVal")));
+  vm.runInContext(parts.join("\n") + "\nthis.extraRoomPoints=extraRoomPoints;", sandbox);
   assert.equal(sandbox.extraRoomPoints(item, true, "2"), 6);
   assert.equal(sandbox.extraRoomPoints(item, true, "1"), 3);
   assert.equal(sandbox.extraRoomPoints(item, false, "4"), 0);
