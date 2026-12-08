@@ -431,6 +431,26 @@ function s(k,v){ state[k]=v; save(); }
 const GOAL = 90;
 const CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
+function variantToken(index){ return "i"+index; }
+function variantSelection(it, stored){
+  if(stored==null || stored==="") return null;
+  const s=String(stored);
+  if(/^i\d+$/.test(s)){
+    const idx=parseInt(s.slice(1),10);
+    return it.pts.opts[idx] || null;
+  }
+  const matches=it.pts.opts.filter(o => String(o.v)===s);
+  return matches.length===1 ? matches[0] : null;
+}
+function renderVariantOptions(it, stored){
+  const chosen=variantSelection(it, stored);
+  let html='<option value="">—</option>';
+  it.pts.opts.forEach((o,i)=>{
+    const sel=chosen===o ? " selected" : "";
+    html+='<option value="'+variantToken(i)+'"'+sel+'>'+o.l+'</option>';
+  });
+  return html;
+}
 function renderMandatory(){
   const host = document.getElementById("mSections");
   let total = 0;
@@ -472,9 +492,10 @@ function renderOptional(){
       }
       if(it.pts.type==="variant"){
         const sel=g("pv_"+key,"");
-        const opts='<option value="">—</option>'+it.pts.opts.map(o=>'<option value="'+o.v+'" '+(sel==String(o.v)?'selected':'')+'>'+o.l+'</option>').join("");
+        const chosen=variantSelection(it, sel);
+        const opts=renderVariantOptions(it, sel);
         ctrl='<select class="optsel" data-pk="'+key+'">'+opts+'</select>';
-        const cur=sel?sel:0;
+        const cur=chosen?chosen.v:0;
         return itemRow(key,it,ctrl,'<span class="pts-tag '+(cur>0?'on':'')+'" data-tag="'+key+'">'+cur+' b</span>',true);
       }
       if(it.pts.type==="unit"){
@@ -499,7 +520,7 @@ function updateScore(){
     sec.items.forEach((it,i)=>{
       const key=sec.id+"-"+i; let v=0;
       if(it.pts.type==="fixed"&&g("p_"+key,false)) v=it.pts.v;
-      else if(it.pts.type==="variant"){ const sel=g("pv_"+key,""); if(sel) v=parseInt(sel,10); }
+      else if(it.pts.type==="variant"){ const chosen=variantSelection(it, g("pv_"+key,"")); if(chosen) v=chosen.v; }
       else if(it.pts.type==="unit") v=unitVal(g("pq_"+key,""),it.pts.each,it.pts.max);
       score+=v; secScore+=v;
       const tag=document.querySelector('[data-tag="'+key+'"]');
