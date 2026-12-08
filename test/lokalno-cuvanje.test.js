@@ -45,10 +45,11 @@ test("oštećen zapis ne postaje stanje liste", () => {
       catch (e) { return {}; }
     };
   }
-  assert.deepEqual(read('"nije-objekat"'), {});
-  assert.deepEqual(read("[]"), {});
-  assert.deepEqual(read("null"), {});
-  assert.deepEqual(read("{"), {});
-  assert.deepEqual(read("42"), {});
-  assert.deepEqual(read('{"m_m01-0":true}'), { "m_m01-0": true });
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  assert.deepEqual(plain(read('"nije-objekat"')), {});
+  assert.deepEqual(plain(read("[]")), {});
+  assert.deepEqual(plain(read("null")), {});
+  assert.deepEqual(plain(read("{")), {});
+  assert.deepEqual(plain(read("42")), {});
+  assert.deepEqual(plain(read('{"m_m01-0":true}')), { "m_m01-0": true });
 });
