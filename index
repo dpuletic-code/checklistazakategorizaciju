@@ -94,9 +94,12 @@ h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10p
   .section{break-inside:avoid;box-shadow:none}
 }
 @media (max-width:620px){
-  .item{grid-template-columns:22px 1fr}
-  .item .num{grid-column:2;margin-top:0;justify-self:start}
-  .item .ctrl{grid-column:2}
+  .item{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:10px;row-gap:8px}
+  .item > span:empty{display:none}
+  .item .box{flex:0 0 auto;margin-top:1px}
+  .item .num{flex:0 0 auto;margin-top:0}
+  .item .txt{flex:1 1 100%;min-width:0}
+  .item .ctrl{flex:1 1 100%;flex-wrap:wrap}
 }
 </style>
 </head>
