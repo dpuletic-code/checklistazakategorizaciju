@@ -31,7 +31,6 @@ body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-heigh
 .btn:hover{border-color:var(--blue);color:var(--blue)}
 .search{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:7px 12px;min-width:0;flex:1 1 180px}
 .search:focus{outline:2px solid var(--blue-line);border-color:var(--blue)}
-.filtered-out{display:none}
 #nohits{font-size:13.5px;color:var(--ink-soft);margin:0 0 14px}
 .wrap{max-width:1080px;margin:0 auto;padding:26px 28px 40px}
 .panel{display:none}
@@ -60,6 +59,8 @@ body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-heigh
 .section.collapsed .sec-body{display:none}
 .sec-body{padding:4px 20px 8px}
 .item{display:grid;grid-template-columns:26px 42px 1fr auto;gap:12px;align-items:start;padding:13px 4px;border-top:1px solid var(--line)}
+.item.filtered-out{display:none}
+.section.filtered-out,#excBody tr.filtered-out{display:none}
 .item:first-child{border-top:none}
 .item .box{appearance:none;-webkit-appearance:none;width:21px;height:21px;margin-top:1px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--paper-2);cursor:pointer;position:relative;transition:all .15s ease;flex-shrink:0}
 .item .box:hover{border-color:var(--blue)}
@@ -551,6 +552,8 @@ document.getElementById("tabs").addEventListener("click", e => {
   b.classList.add("active");
   document.getElementById("panel-"+b.dataset.tab).classList.add("active");
   window.scrollTo({top:0,behavior:"smooth"});
+  const q=document.getElementById("q");
+  if(q && q.value.trim()) applySearch(q.value);
 });
 function foldSr(s){
   return String(s).toLocaleLowerCase("sr")
@@ -566,7 +569,8 @@ function itemMatches(n, t, q){
 }
 function applySearch(raw){
   const q=String(raw||"");
-  let shown=0;
+  const active=document.querySelector(".panel.active");
+  let activeShown=0;
   document.querySelectorAll(".section").forEach(sec=>{
     const title=sec.querySelector(".sec-title") ? sec.querySelector(".sec-title").textContent : "";
     const titleOk=itemMatches("", title, q);
@@ -576,7 +580,10 @@ function applySearch(raw){
       const t=item.querySelector(".txt") ? item.querySelector(".txt").textContent : "";
       const ok=titleOk || itemMatches(n, t, q);
       item.classList.toggle("filtered-out", !ok);
-      if(ok){ any=true; shown++; }
+      if(ok){
+        any=true;
+        if(active && active.contains(item)) activeShown++;
+      }
     });
     sec.classList.toggle("filtered-out", !any);
     if(q.trim() && any) sec.classList.remove("collapsed");
@@ -584,10 +591,13 @@ function applySearch(raw){
   document.querySelectorAll("#excBody tr").forEach(tr=>{
     const ok=itemMatches("", tr.textContent, q);
     tr.classList.toggle("filtered-out", !ok);
-    if(ok) shown++;
+    if(ok && active && active.contains(tr)) activeShown++;
   });
   const empty=document.getElementById("nohits");
-  if(empty) empty.hidden=!(q.trim() && shown===0);
+  if(empty){
+    if(!q.trim() || activeShown>0) empty.hidden=true;
+    else { empty.hidden=false; empty.textContent="Nema poklapanja na ovoj kartici."; }
+  }
 }
 document.getElementById("q").addEventListener("input", e=>applySearch(e.target.value));
 renderMandatory();

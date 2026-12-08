@@ -48,6 +48,12 @@ test("pretraga nalazi stavku po broju i bez kvačica", () => {
   assert.equal(sandbox.itemMatches("35", "Usluživanje doručka najmanje 3 sata.", "dorucka"), true);
   assert.equal(sandbox.itemMatches("", "Doručak i piće (doručkovaonica)", "dorucak"), true);
   assert.equal(sandbox.itemMatches("46a", "Apartmani bez kuhinje.", ""), true);
-  assert.match(extractFunction(script, "applySearch"), /sec-title/);
-  assert.match(html, /\.filtered-out\{display:none\}/);
+  const apply = extractFunction(script, "applySearch");
+  assert.match(apply, /sec-title/);
+  assert.match(apply, /panel\.active/);
+  assert.match(apply, /ovoj kartici/);
+  assert.match(html, /\.item\.filtered-out\{display:none\}/);
+  const itemRule = html.indexOf(".item{display:grid");
+  const hideRule = html.indexOf(".item.filtered-out{display:none}");
+  assert.ok(hideRule > itemRule, "pravilo za skrivanje mora biti posle mreže stavke");
 });
