@@ -467,8 +467,7 @@ function renderOptional(){
       let ctrl="";
       if(it.pts.type==="fixed"){
         const on=g("p_"+key,false);
-        ctrl='<input type="checkbox" class="box optbox" data-pk="'+key+'" '+(on?'checked':'')+'>';
-        return itemRow(key,it,ctrl,'<span class="pts-tag '+(on?'on':'')+'" data-tag="'+key+'">'+it.pts.v+' b</span>');
+        return '<label class="item'+(on?' checked':'')+'"><input type="checkbox" class="box optbox" data-pk="'+key+'" '+(on?'checked':'')+'><span class="num">'+it.n+'</span><span class="txt">'+it.t+'</span><span class="ctrl"><span class="pts-tag '+(on?'on':'')+'" data-tag="'+key+'">'+it.pts.v+' b</span></span></label>';
       }
       if(it.pts.type==="variant"){
         const sel=g("pv_"+key,"");
@@ -521,7 +520,7 @@ function renderExceptions(){
 document.addEventListener("change", e => {
   const t=e.target;
   if(t.dataset.mk){ s("m_"+t.dataset.mk,t.checked); t.closest(".item").classList.toggle("checked",t.checked); updateMandatoryCounts(); }
-  else if(t.dataset.pk && t.classList.contains("optbox")){ s("p_"+t.dataset.pk,t.checked); updateScore(); }
+  else if(t.dataset.pk && t.classList.contains("optbox")){ s("p_"+t.dataset.pk,t.checked); t.closest(".item").classList.toggle("checked",t.checked); updateScore(); }
   else if(t.dataset.pk && t.classList.contains("optsel")){ s("pv_"+t.dataset.pk,t.value); updateScore(); }
   else if(t.dataset.pk && t.classList.contains("qty")){ s("pq_"+t.dataset.pk,t.value); updateScore(); }
 });
