@@ -60,7 +60,7 @@ body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-heigh
 .sec-body{padding:4px 20px 8px}
 .item{display:grid;grid-template-columns:26px 42px 1fr auto;gap:12px;align-items:start;padding:13px 4px;border-top:1px solid var(--line)}
 .item.filtered-out{display:none}
-.section.filtered-out,#excBody tr.filtered-out,.search-note.filtered-out{display:none}
+.section.filtered-out,#excBody tr.filtered-out,.search-note.filtered-out,.tbl-wrap.filtered-out{display:none}
 .item:first-child{border-top:none}
 .item .box{appearance:none;-webkit-appearance:none;width:21px;height:21px;margin-top:1px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--paper-2);cursor:pointer;position:relative;transition:all .15s ease;flex-shrink:0}
 .item .box:hover{border-color:var(--blue)}
@@ -100,8 +100,7 @@ h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10p
   .item.filtered-out{display:grid!important}
   .section.filtered-out{display:block!important}
   #excBody tr.filtered-out{display:table-row!important}
-  .search-note.filtered-out{display:block!important}
-  thead.search-note.filtered-out{display:table-header-group!important}
+  .search-note.filtered-out,.tbl-wrap.filtered-out{display:block!important}
   .section{break-inside:avoid;box-shadow:none}
 }
 @media (max-width:620px){
@@ -163,7 +162,7 @@ h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10p
     <h2 class="blk search-note">Izuzeci koje proveriti pre ocenjivanja</h2>
     <div class="tbl-wrap">
       <table class="grid">
-        <thead class="search-note"><tr><th style="width:26%">Tema / stavke</th><th>Šta piše u Prilogu 2</th><th style="width:26%">Šta dokumentovati</th></tr></thead>
+        <thead><tr><th style="width:26%">Tema / stavke</th><th>Šta piše u Prilogu 2</th><th style="width:26%">Šta dokumentovati</th></tr></thead>
         <tbody id="excBody"></tbody>
       </table>
     </div>
@@ -590,11 +589,15 @@ function applySearch(raw){
     sec.classList.toggle("filtered-out", !any);
     if(q.trim() && any) sec.classList.remove("collapsed");
   });
+  let excShown=0;
   document.querySelectorAll("#excBody tr").forEach(tr=>{
     const ok=itemMatches("", tr.textContent, q);
     tr.classList.toggle("filtered-out", !ok);
+    if(ok) excShown++;
     if(ok && active && active.contains(tr)) activeShown++;
   });
+  const wrap=document.querySelector("#panel-izuzeci .tbl-wrap");
+  if(wrap) wrap.classList.toggle("filtered-out", !!q.trim() && excShown===0);
   document.querySelectorAll(".search-note").forEach(el=>{
     const ok=!q.trim() || itemMatches("", el.textContent, q);
     el.classList.toggle("filtered-out", !ok);
