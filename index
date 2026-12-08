@@ -29,6 +29,9 @@ body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-heigh
 .toolbtns{display:flex;gap:8px}
 .btn{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--ink-soft);background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:7px 13px;cursor:pointer;transition:all .15s ease}
 .btn:hover{border-color:var(--blue);color:var(--blue)}
+.search{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:7px 12px;min-width:0;flex:1 1 180px}
+.search:focus{outline:2px solid var(--blue-line);border-color:var(--blue)}
+#nohits{font-size:13.5px;color:var(--ink-soft);margin:0 0 14px}
 .wrap{max-width:1080px;margin:0 auto;padding:26px 28px 40px}
 .panel{display:none}
 .panel.active{display:block;animation:fade .35s ease}
@@ -56,6 +59,8 @@ body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-heigh
 .section.collapsed .sec-body{display:none}
 .sec-body{padding:4px 20px 8px}
 .item{display:grid;grid-template-columns:26px 42px 1fr auto;gap:12px;align-items:start;padding:13px 4px;border-top:1px solid var(--line)}
+.item.filtered-out{display:none}
+.section.filtered-out,#excBody tr.filtered-out,.search-note.filtered-out,.tbl-wrap.filtered-out{display:none}
 .item:first-child{border-top:none}
 .item .box{appearance:none;-webkit-appearance:none;width:21px;height:21px;margin-top:1px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--paper-2);cursor:pointer;position:relative;transition:all .15s ease;flex-shrink:0}
 .item .box:hover{border-color:var(--blue)}
@@ -91,12 +96,20 @@ h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10p
   .section.collapsed .sec-body{display:block!important}
   .item .box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .tab{display:none}
+  .search,#nohits{display:none!important}
+  .item.filtered-out{display:grid!important}
+  .section.filtered-out{display:block!important}
+  #excBody tr.filtered-out{display:table-row!important}
+  .search-note.filtered-out,.tbl-wrap.filtered-out{display:block!important}
   .section{break-inside:avoid;box-shadow:none}
 }
 @media (max-width:620px){
   .item{grid-template-columns:22px 1fr}
   .item .num{grid-column:2;margin-top:0;justify-self:start}
   .item .ctrl{grid-column:2}
+}
+@media (max-width:620px){
+  .search{flex:1 1 100%}
 }
 </style>
 </head>
@@ -116,12 +129,14 @@ h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10p
       <button class="tab" data-tab="izuzeci">Izuzeci i izvori</button>
     </div>
     <div class="toolbtns">
+      <input id="q" class="search" type="search" placeholder="Pretraga broja ili teksta" autocomplete="off">
       <button class="btn" onclick="window.print()">Štampa / PDF</button>
     </div>
   </div>
 </div>
 
 <div class="wrap">
+  <p id="nohits" hidden>Nema poklapanja.</p>
   <section class="panel active" id="panel-obavezni">
     <div class="meter-row">
       <div class="meter">
@@ -144,22 +159,22 @@ h3.blk{font-family:var(--serif);font-weight:500;font-size:17px;margin:22px 0 10p
   </section>
 
   <section class="panel" id="panel-izuzeci">
-    <h2 class="blk">Izuzeci koje proveriti pre ocenjivanja</h2>
+    <h2 class="blk search-note">Izuzeci koje proveriti pre ocenjivanja</h2>
     <div class="tbl-wrap">
       <table class="grid">
         <thead><tr><th style="width:26%">Tema / stavke</th><th>Šta piše u Prilogu 2</th><th style="width:26%">Šta dokumentovati</th></tr></thead>
         <tbody id="excBody"></tbody>
       </table>
     </div>
-    <h3 class="blk">Šta je uključeno — i kako je modelovano</h3>
-    <ul class="conclusion">
+    <h3 class="blk search-note">Šta je uključeno — i kako je modelovano</h3>
+    <ul class="conclusion search-note">
       <li>Izdvojen je <b>Prilog 2 — Standardi za razvrstavanje garni hotela u kategorije</b>, sa fokusom na <b>4★</b> (prag <b>90 bodova</b>, član 20). Sačuvani su redni brojevi izvornika 1–192.</li>
       <li>Kartica <b>Obavezni uslovi</b> sadrži elemente označene „M” za 4★. Kartica <b>Izborni bodovi</b> sadrži elemente koji nisu obaveza za 4★, kao i „M” elemente za 5★ (priznaju se kao bodovi, član 20 / napomena 72).</li>
       <li>Garni razlika: umesto punog restorana propisana je <b>doručkaonica</b> — noćenje i doručak (priprema ili ketering). Porodične sobe i apartmani nisu obaveza.</li>
       <li>Kod varijantnih stavki u obavezne je uzet nivo koji je „M” za 4★; viši nivoi su prebačeni u izborne bodove.</li>
     </ul>
-    <h3 class="blk">Izvor</h3>
-    <div class="srclist">
+    <h3 class="blk search-note">Izvor</h3>
+    <div class="srclist search-note">
       <p>Prilog 2 je prepisan sa <b>skeniranih slika zvaničnog dokumenta</b> (<b>ugostitelji_84_2016</b>, „Sl. glasnik RS”, br. <b>83/2016</b>). „M” oznake po kolonama (1★–5★) čitane su sa skenova — <b>preporučuje se provera spornih stavki sa izvornikom</b> pre zvanične upotrebe.</p>
       <p>Pun tekst pravilnika: <a href="https://www.paragraf.rs/propisi/pravilnik-standardima-kategorizaciju-ugostiteljskih-objekata-smestaj.html" target="_blank" rel="noopener">paragraf.rs</a>. Pragovi za garni (član 20): 1★=35, 2★=55, 3★=70, 4★=90, 5★=110.</p>
       <p>Pripremljeno: 21.09.2026. Provera kasnijih izmena i aktuelnog pravnog važenja: <b>nije izvršena</b>.</p>
@@ -538,7 +553,63 @@ document.getElementById("tabs").addEventListener("click", e => {
   b.classList.add("active");
   document.getElementById("panel-"+b.dataset.tab).classList.add("active");
   window.scrollTo({top:0,behavior:"smooth"});
+  const q=document.getElementById("q");
+  if(q && q.value.trim()) applySearch(q.value);
 });
+function foldSr(s){
+  return String(s).toLocaleLowerCase("sr")
+    .replace(/đ/g,"dj")
+    .replace(/ž/g,"z")
+    .replace(/š/g,"s")
+    .replace(/č|ć/g,"c");
+}
+function itemMatches(n, t, q){
+  const f=foldSr(String(q).trim());
+  if(!f) return true;
+  return foldSr(String(n)+" "+t).includes(f);
+}
+function applySearch(raw){
+  const q=String(raw||"");
+  const active=document.querySelector(".panel.active");
+  let activeShown=0;
+  document.querySelectorAll(".section").forEach(sec=>{
+    const title=sec.querySelector(".sec-title") ? sec.querySelector(".sec-title").textContent : "";
+    const titleOk=itemMatches("", title, q);
+    let any=false;
+    sec.querySelectorAll(".item").forEach(item=>{
+      const n=item.querySelector(".num") ? item.querySelector(".num").textContent : "";
+      const t=item.querySelector(".txt") ? item.querySelector(".txt").textContent : "";
+      const ok=titleOk || itemMatches(n, t, q);
+      item.classList.toggle("filtered-out", !ok);
+      if(ok){
+        any=true;
+        if(active && active.contains(item)) activeShown++;
+      }
+    });
+    sec.classList.toggle("filtered-out", !any);
+    if(q.trim() && any) sec.classList.remove("collapsed");
+  });
+  let excShown=0;
+  document.querySelectorAll("#excBody tr").forEach(tr=>{
+    const ok=itemMatches("", tr.textContent, q);
+    tr.classList.toggle("filtered-out", !ok);
+    if(ok) excShown++;
+    if(ok && active && active.contains(tr)) activeShown++;
+  });
+  const wrap=document.querySelector("#panel-izuzeci .tbl-wrap");
+  if(wrap) wrap.classList.toggle("filtered-out", !!q.trim() && excShown===0);
+  document.querySelectorAll(".search-note").forEach(el=>{
+    const ok=!q.trim() || itemMatches("", el.textContent, q);
+    el.classList.toggle("filtered-out", !ok);
+    if(ok && q.trim() && active && active.contains(el)) activeShown++;
+  });
+  const empty=document.getElementById("nohits");
+  if(empty){
+    if(!q.trim() || activeShown>0) empty.hidden=true;
+    else { empty.hidden=false; empty.textContent="Nema poklapanja na ovoj kartici."; }
+  }
+}
+document.getElementById("q").addEventListener("input", e=>applySearch(e.target.value));
 renderMandatory();
 renderOptional();
 renderExceptions();
