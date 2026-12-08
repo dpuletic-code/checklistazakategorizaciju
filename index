@@ -506,7 +506,7 @@ function updateScore(){
       if(tag){ tag.textContent=v+" b"; tag.classList.toggle("on",v>0); }
     });
     const c=document.querySelector('[data-pcount="'+sec.id+'"]');
-    if(c){ c.textContent=secScore+" b"; c.classList.toggle("done",secScore>0); }
+    if(c){ c.textContent=secScore+" b"; }
   });
   document.getElementById("pScore").textContent=score;
   const pct=Math.min(100,Math.round(score/GOAL*100));
